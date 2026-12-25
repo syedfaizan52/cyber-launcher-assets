@@ -7,6 +7,7 @@ on:
       - main
     paths-ignore:
       - 'wallpapers.json'
+      - 'live_wallpapers.json'
 
 permissions:
   contents: write
@@ -27,30 +28,32 @@ jobs:
           repo_user = "syedfaizan52"
           repo_name = "cyber-launcher-assets"
           branch = "main"
-          base_raw_url = f"https://raw.githubusercontent.com/{repo_user}/{repo_name}/{branch}/"
+          folder = "wallpapers"
+          base_raw_url = f"https://raw.githubusercontent.com/{repo_user}/{repo_name}/{branch}/{folder}/"
 
           valid_exts = (".jpg", ".jpeg", ".png", ".webp")
           items = []
 
-          # Scan files in repository root
-          for fname in sorted(os.listdir(".")):
-              if fname.lower().endswith(valid_exts):
-                  stem, _ = os.path.splitext(fname)
-                  item_id = "".join(c if c.isalnum() else "_" for c in stem).strip("_").lower()
-                  
-                  clean_title = stem.replace("-", " ").replace("_", " ")
-                  for tag in ["1920", "ai generated", "cropped"]:
-                      clean_title = clean_title.replace(tag, "")
-                  clean_title = " ".join(clean_title.split()).title()
+          if os.path.isdir(folder):
+              for fname in sorted(os.listdir(folder)):
+                  fpath = os.path.join(folder, fname)
+                  if os.path.isfile(fpath) and fname.lower().endswith(valid_exts):
+                      stem, _ = os.path.splitext(fname)
+                      item_id = "".join(c if c.isalnum() else "_" for c in stem).strip("_").lower()
 
-                  encoded_name = urllib.parse.quote(fname)
-                  url = f"{base_raw_url}{encoded_name}"
+                      clean_title = stem.replace("-", " ").replace("_", " ")
+                      for tag in ["1920", "ai generated", "cropped"]:
+                          clean_title = clean_title.replace(tag, "")
+                      clean_title = " ".join(clean_title.split()).title()
 
-                  items.append({
-                      "id": item_id,
-                      "title": clean_title if clean_title else "Cyber Wallpaper",
-                      "url": url
-                  })
+                      encoded_name = urllib.parse.quote(fname)
+                      url = f"{base_raw_url}{encoded_name}"
+
+                      items.append({
+                          "id": item_id,
+                          "title": clean_title if clean_title else "Cyber Wallpaper",
+                          "url": url
+                      })
 
           with open("wallpapers.json", "w", encoding="utf-8") as f:
               json.dump(items, f, indent=2)
